@@ -46,4 +46,4 @@ Data is stored in PostgreSQL. pgAdmin is used only to view and manage the Postgr
 1. Clone the repository
 
 ```bash
-git clone <repository-link>
+git clone https://github.com/Tanisha257/leave-management-system.git
