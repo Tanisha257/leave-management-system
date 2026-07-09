@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Delete Employee</h1>
+    <p>Please confirm before deleting this employee.</p>
+
+    <div class="delete-card">
+        <h2>{{ employee.user.first_name }} {{ employee.user.last_name }}</h2>
+
+        <p><strong>Employee ID:</strong> {{ employee.employee_id }}</p>
+        <p><strong>Department:</strong> {{ employee.department.name|default:"-" }}</p>
+        <p><strong>Designation:</strong> {{ employee.designation|default:"-" }}</p>
+
+        <div class="warning-box">
+            This action will delete the employee account, profile, leave balances, and leave history.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button type="submit" class="btn-danger">Yes, Delete Employee</button>
+            <a href="{% url 'employee_list' %}" class="btn-secondary-link">Cancel</a>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

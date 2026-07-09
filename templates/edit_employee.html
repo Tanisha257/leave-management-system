@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Edit Employee</h1>
+    <p>Update employee profile information.</p>
+
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>First Name <span class="required-star">*</span></label>
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Last Name <span class="required-star">*</span></label>
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Email <span class="required-star">*</span></label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Employee ID <span class="required-star">*</span></label>
+                {{ form.employee_id }}
+                {{ form.employee_id.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Department <span class="required-star">*</span></label>
+                {{ form.department }}
+                {{ form.department.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Designation <span class="required-star">*</span></label>
+                {{ form.designation }}
+                {{ form.designation.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number <span class="required-star">*</span></label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Joining Date <span class="required-star">*</span></label>
+                {{ form.joining_date }}
+                {{ form.joining_date.errors }}
+            </div>
+
+            <button type="submit" class="btn-primary">Update Employee</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

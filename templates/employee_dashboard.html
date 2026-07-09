@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>
+        Welcome,
+        <span class="highlight-name">
+            {{ employee.user.first_name }} {{ employee.user.last_name }}
+        </span>
+    </h1>
+
+    <p>
+        Employee ID: {{ employee.employee_id }}
+        |
+        Department: {{ employee.department.name|default:"-" }}
+    </p>
+
+    <div class="action-row">
+        <a href="{% url 'apply_leave' %}" class="btn-link">Apply for Leave</a>
+        <a href="{% url 'my_leaves' %}" class="btn-secondary-link">View Leave History</a>
+    </div>
+
+    <h2>Leave Balance</h2>
+
+    <div class="dashboard-grid">
+        {% for balance in leave_balances %}
+            <div class="dashboard-card">
+                <h3>{{ balance.leave_type.name }}</h3>
+                <p>Total Leaves: {{ balance.total_leaves }}</p>
+                <p>Used Leaves: {{ balance.used_leaves }}</p>
+                <p>Remaining Leaves: {{ balance.remaining_leaves }}</p>
+            </div>
+        {% empty %}
+            <p>No leave balance assigned yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="two-column-section">
+        <div>
+            <h2>Recent Leave Requests</h2>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Leave Type</th>
+                        <th>Dates</th>
+                        <th>Total Days</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for request in recent_requests %}
+                        <tr>
+                            <td>{{ request.leave_type.name }}</td>
+                            <td>{{ request.start_date }} to {{ request.end_date }}</td>
+                            <td>{{ request.total_days }}</td>
+                            <td>
+                                <span class="status-badge status-{{ request.status|lower }}">
+                                    {{ request.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No leave requests found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <h2>Company Holidays</h2>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Holiday</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for holiday in holidays %}
+                        <tr>
+                            <td>{{ holiday.name }}</td>
+                            <td>{{ holiday.date }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2">No holidays added yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

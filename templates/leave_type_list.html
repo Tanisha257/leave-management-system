@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Leave Types</h1>
+    <p>Manage available leave categories for employees.</p>
+
+    <a href="{% url 'add_leave_type' %}" class="btn-link">Add Leave Type</a>
+    <a href="{% url 'sync_leave_balances' %}" class="btn-secondary-link">Sync Leave Balances</a>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Search Leave Type</label>
+            <input type="text" name="search" class="form-control"
+                placeholder="Enter leave type"
+                value="{{ search_query }}">
+        </div>
+
+        <button type="submit" class="btn-filter">Search</button>
+        <a href="{% url 'leave_type_list' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Leave Type</th>
+                <th>Total Days</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for leave_type in leave_types %}
+                <tr>
+                    <td>{{ leave_type.name }}</td>
+                    <td>{{ leave_type.total_days }}</td>
+                    <td>
+                        {% if leave_type.description %}
+                            {{ leave_type.description }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3">No leave types added yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Holidays</h1>
+    <p>View company and national holidays added by admin.</p>
+
+    <a href="{% url 'add_holiday' %}" class="btn-link">Add Holiday</a>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Search Holiday</label>
+            <input type="text" name="search" class="form-control"
+                placeholder="Enter holiday name"
+                value="{{ search_query }}">
+        </div>
+
+        <button type="submit" class="btn-filter">Search</button>
+        <a href="{% url 'holiday_list' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Holiday Name</th>
+                <th>Date</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for holiday in holidays %}
+                <tr>
+                    <td>{{ holiday.name }}</td>
+                    <td>{{ holiday.date }}</td>
+                    <td>
+                        {% if holiday.description %}
+                            {{ holiday.description }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3">No holidays added yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}">
+                    Next
+                </a>
+            {% endif %}
+    </div>
+{% endif %}
+</div>
+
+{% endblock %}

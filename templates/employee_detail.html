@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Employee Details</h1>
+    <p>View employee profile, leave balances, and leave history.</p>
+
+    <div class="action-row">
+        <a href="{% url 'employee_list' %}" class="btn-secondary-link">Back to Employees</a>
+        <a href="{% url 'edit_employee' employee.id %}" class="btn-link">Edit Employee</a>
+        <a href="{% url 'delete_employee' employee.id %}" class="btn-danger-link">Delete Employee</a>
+    </div>
+
+    <div class="details-card">
+        <h2>{{ employee.user.first_name }} {{ employee.user.last_name }}</h2>
+
+        <p><strong>Employee ID:</strong> {{ employee.employee_id }}</p>
+        <p><strong>Username:</strong> {{ employee.user.username }}</p>
+        <p><strong>Email:</strong> {{ employee.user.email|default:"-" }}</p>
+        <p><strong>Department:</strong> {{ employee.department.name|default:"-" }}</p>
+        <p><strong>Designation:</strong> {{ employee.designation|default:"-" }}</p>
+        <p><strong>Phone:</strong> {{ employee.phone|default:"-" }}</p>
+        <p><strong>Joining Date:</strong> {{ employee.joining_date|default:"-" }}</p>
+    </div>
+
+    <h2>Leave Balances</h2>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Leave Type</th>
+                <th>Total Leaves</th>
+                <th>Used Leaves</th>
+                <th>Remaining Leaves</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for balance in leave_balances %}
+                <tr>
+                    <td>{{ balance.leave_type.name }}</td>
+                    <td>{{ balance.total_leaves }}</td>
+                    <td>{{ balance.used_leaves }}</td>
+                    <td>{{ balance.remaining_leaves }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No leave balances found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Leave History</h2>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Total Days</th>
+                <th>Status</th>
+                <th>Applied On</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for leave in leave_requests %}
+                <tr>
+                    <td>{{ leave.leave_type.name }}</td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>{{ leave.total_days }}</td>
+                    <td>
+                        <span class="status-badge status-{{ leave.status|lower }}">
+                            {{ leave.status }}
+                        </span>
+                    </td>
+                    <td>{{ leave.applied_on|date:"M d, Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6">No leave history found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

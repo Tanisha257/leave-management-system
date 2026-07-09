@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>My Leaves</h1>
+    <p>View your complete leave request history.</p>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="Pending" {% if status_filter == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Approved" {% if status_filter == "Approved" %}selected{% endif %}>Approved</option>
+                <option value="Rejected" {% if status_filter == "Rejected" %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Leave Type</label>
+            <select name="leave_type" class="form-control">
+                <option value="">All Leave Types</option>
+                {% for leave_type in leave_types %}
+                    <option value="{{ leave_type.id }}"
+                        {% if leave_type_filter == leave_type.id|stringformat:"s" %}selected{% endif %}>
+                        {{ leave_type.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-filter">Filter</button>
+        <a href="{% url 'my_leaves' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Leave Type</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Total Days</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Applied On</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for leave in leave_requests %}
+                <tr>
+                    <td>{{ leave.leave_type.name }}</td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>{{ leave.total_days }}</td>
+                    <td>{{ leave.reason }}</td>
+                    <td>
+                        <span class="status-badge status-{{ leave.status|lower }}">
+                            {{ leave.status }}
+                        </span>
+                    </td>
+                    <td>{{ leave.applied_on|date:"M d, Y" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7">No leave records found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&leave_type={{ leave_type_filter }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&leave_type={{ leave_type_filter }}">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

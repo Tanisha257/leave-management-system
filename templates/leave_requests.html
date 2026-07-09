@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Leave Requests</h1>
+    <p>Review and manage employee leave applications.</p>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Search</label>
+            <input type="text" name="search" class="form-control"
+                   placeholder="Employee name, ID, leave type"
+                   value="{{ search_query }}">
+        </div>
+
+        <div class="filter-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="Pending" {% if status_filter == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Approved" {% if status_filter == "Approved" %}selected{% endif %}>Approved</option>
+                <option value="Rejected" {% if status_filter == "Rejected" %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+                {% for department in departments %}
+                    <option value="{{ department.id }}"
+                        {% if department_filter == department.id|stringformat:"s" %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-filter">Filter</button>
+        <a href="{% url 'leave_requests' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Leave Type</th>
+                <th>Dates</th>
+                <th>Total Days</th>
+                <th>Status</th>
+                <th>Applied On</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for leave in leave_requests %}
+                <tr>
+                    <td>
+                        {{ leave.employee.user.first_name }} {{ leave.employee.user.last_name }}
+                        <br>
+                        <small>{{ leave.employee.employee_id }}</small>
+                    </td>
+
+                    <td>{{ leave.employee.department.name|default:"-" }}</td>
+                    <td>{{ leave.leave_type.name }}</td>
+                    <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+                    <td>{{ leave.total_days }}</td>
+
+                    <td>
+                        <span class="status-badge status-{{ leave.status|lower }}">
+                            {{ leave.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ leave.applied_on|date:"M d, Y" }}</td>
+
+                    <td>
+                        {% if leave.status == "Pending" %}
+                            <a href="{% url 'approve_leave' leave.id %}" class="btn-small approve">Approve</a>
+                            <a href="{% url 'reject_leave' leave.id %}" class="btn-small reject">Reject</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8">No leave requests found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&status={{ status_filter }}&department={{ department_filter }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&status={{ status_filter }}&department={{ department_filter }}">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Admin Dashboard</h1>
+    <p>Overview of employees, departments, and leave requests.</p>
+
+    <div class="quick-actions">
+    <div class="quick-action-card">
+        <h3>Employee Management</h3>
+        <p>Add new employees or view registered employees.</p>
+        <a href="{% url 'employee_list' %}" class="btn-link">View Employees</a>
+        <a href="{% url 'add_employee' %}" class="btn-secondary-link">Add Employee</a>
+    </div>
+
+    <div class="quick-action-card">
+        <h3>Leave Management</h3>
+        <p>Review employee leave applications.</p>
+        <a href="{% url 'leave_requests' %}" class="btn-link">Manage Requests</a>
+    </div>
+
+    <div class="quick-action-card">
+        <h3>Reports</h3>
+        <p>Check department-wise leave balances.</p>
+        <a href="{% url 'department_report' %}" class="btn-link">View Report</a>
+    </div>
+</div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <h3>Total Employees</h3>
+            <h2>{{ total_employees }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Departments</h3>
+            <h2>{{ total_departments }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Pending Requests</h3>
+            <h2>{{ pending_requests }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Approved Requests</h3>
+            <h2>{{ approved_requests }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Rejected Requests</h3>
+            <h2>{{ rejected_requests }}</h2>
+        </div>
+    </div>
+
+    <div class="two-column-section">
+        <div>
+            <h2>Recent Leave Requests</h2>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Leave Type</th>
+                        <th>Days</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for leave in recent_requests %}
+                        <tr>
+                            <td>
+                                {{ leave.employee.user.first_name }} {{ leave.employee.user.last_name }}
+                                <br>
+                                <small>{{ leave.employee.employee_id }}</small>
+                            </td>
+                            <td>{{ leave.leave_type.name }}</td>
+                            <td>{{ leave.total_days }}</td>
+                            <td>
+                                <span class="status-badge status-{{ leave.status|lower }}">
+                                    {{ leave.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No recent leave requests found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <h2>Recently Added Employees</h2>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for employee in recent_employees %}
+                        <tr>
+                            <td>
+                                {{ employee.user.first_name }} {{ employee.user.last_name }}
+                                <br>
+                                <small>{{ employee.employee_id }}</small>
+                            </td>
+                            <td>{{ employee.department.name }}</td>
+                            <td>
+                                {% if employee.designation %}
+                                    {{ employee.designation }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3">No employees added yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2>Department-wise Employee Count</h2>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Total Employees</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in department_stats %}
+                <tr>
+                    <td>{{ item.department.name }}</td>
+                    <td>{{ item.employee_count }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="2">No departments found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Employees</h1>
+    <p>View, search, and filter registered employees.</p>
+
+    <div class="action-row">
+        <a href="{% url 'add_employee' %}" class="btn-link">Add Employee</a>
+    </div>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Search Employee</label>
+            <input 
+                type="text" 
+                name="search" 
+                class="form-control" 
+                placeholder="Name, email, username, employee ID"
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div class="filter-group">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+
+                {% for department in departments %}
+                    <option value="{{ department.id }}"
+                        {% if selected_department == department.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-filter">Filter</button>
+        <a href="{% url 'employee_list' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Phone</th>
+                <th>Joining Date</th>
+                <th class="actions-column">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for employee in employees %}
+                <tr>
+                    <td>{{ employee.employee_id }}</td>
+
+                    <td>
+                        {{ employee.user.first_name }}
+                        {{ employee.user.last_name }}
+                    </td>
+
+                    <td>{{ employee.user.username }}</td>
+
+                    <td>
+                        {% if employee.user.email %}
+                            {{ employee.user.email }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if employee.department %}
+                            {{ employee.department.name }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if employee.designation %}
+                            {{ employee.designation }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if employee.phone %}
+                            {{ employee.phone }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if employee.joining_date %}
+                            {{ employee.joining_date }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td class="actions-column">
+                        <div class="action-icons">
+                            <a href="{% url 'employee_detail' employee.id %}" class="icon-btn icon-only view" title="View Employee">👁</a>
+                            <a href="{% url 'edit_employee' employee.id %}" class="icon-btn icon-only edit" title="Edit Employee">✏️</a>
+                            <a href="{% url 'delete_employee' employee.id %}" class="icon-btn icon-only delete" title="Delete Employee">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="9">No employees found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&department={{ selected_department }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&department={{ selected_department }}">
+                Next
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+</div>
+
+{% endblock %}

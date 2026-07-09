@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Apply for Leave</h1>
+    <p>Fill in the details below to submit a leave request.</p>
+
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label>{{ form.leave_type.label }}</label>
+                {{ form.leave_type }}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.start_date.label }}</label>
+                {{ form.start_date }}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.end_date.label }}</label>
+                {{ form.end_date }}
+            </div>
+
+            <div class="form-group">
+                <label>{{ form.reason.label }}</label>
+                {{ form.reason }}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn-primary">Submit Leave Request</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

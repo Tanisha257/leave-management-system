@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-container">
+    <h1>Department Report</h1>
+    <p>View leave balances department-wise.</p>
+
+    <form method="GET" class="filter-form">
+        <div class="filter-group">
+            <label>Search Employee</label>
+            <input type="text" name="search" class="form-control"
+                   placeholder="Name or Employee ID"
+                   value="{{ search_query }}">
+        </div>
+
+        <div class="filter-group">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+                {% for department in departments %}
+                    <option value="{{ department.id }}"
+                        {% if selected_department == department.id|stringformat:"s" %}selected{% endif %}>
+                        {{ department.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Leave Type</label>
+            <select name="leave_type" class="form-control">
+                <option value="">All Leave Types</option>
+                {% for leave_type in leave_types %}
+                    <option value="{{ leave_type.id }}"
+                        {% if selected_leave_type == leave_type.id|stringformat:"s" %}selected{% endif %}>
+                        {{ leave_type.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn-filter">Filter</button>
+        <a href="{% url 'department_report' %}" class="btn-reset">Reset</a>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>Leave Type</th>
+                <th>Total Leaves</th>
+                <th>Used Leaves</th>
+                <th>Remaining Leaves</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for balance in leave_balances %}
+                <tr>
+                    <td>{{ balance.employee.employee_id }}</td>
+                    <td>{{ balance.employee.user.first_name }} {{ balance.employee.user.last_name }}</td>
+                    <td>{{ balance.employee.department.name|default:"-" }}</td>
+                    <td>{{ balance.leave_type.name }}</td>
+                    <td>{{ balance.total_leaves }}</td>
+                    <td>{{ balance.used_leaves }}</td>
+                    <td>{{ balance.remaining_leaves }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7">No records found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&department={{ selected_department }}&leave_type={{ selected_leave_type }}">
+                    Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&department={{ selected_department }}&leave_type={{ selected_leave_type }}">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
